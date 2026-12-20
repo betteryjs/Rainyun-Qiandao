@@ -5,7 +5,6 @@ import os
 import tempfile
 from dataclasses import dataclass
 
-import ddddocr
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
@@ -22,8 +21,6 @@ logger = logging.getLogger(__name__)
 class RuntimeContext:
     driver: WebDriver
     wait: WebDriverWait
-    ocr: ddddocr.DdddOcr
-    det: ddddocr.DdddOcr
     temp_dir: str
     api: RainyunAPI
     config: Config

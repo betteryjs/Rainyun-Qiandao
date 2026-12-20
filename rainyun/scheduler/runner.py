@@ -18,7 +18,6 @@ from rainyun.browser.session import BrowserSession, RuntimeContext
 from rainyun.config import Config
 from rainyun.data.store import DataStore
 from rainyun.server.manager import ServerManager
-from rainyun.main import LazyDdddOcr, process_captcha
 
 logger = logging.getLogger(__name__)
 
@@ -83,9 +82,7 @@ class MultiAccountRunner:
         base_config = self._build_base_config(settings)
         session = BrowserSession(base_config, debug=base_config.debug, linux=base_config.linux_mode)
         driver, wait, temp_dir = session.start()
-        ocr = LazyDdddOcr(det=False)
-        det = LazyDdddOcr(det=True)
-        return base_config, session, driver, wait, temp_dir, ocr, det
+        return base_config, session, driver, wait, temp_dir
 
     def _apply_random_delay(self, settings: Any) -> None:
         debug = getattr(settings, "debug", False)
@@ -116,7 +113,7 @@ class MultiAccountRunner:
         if delay:
             self._apply_random_delay(data.settings)
 
-        base_config, session, driver, wait, temp_dir, ocr, det = self._create_session(data.settings)
+        base_config, session, driver, wait, temp_dir = self._create_session(data.settings)
 
         results: list[AccountRunResult] = []
         try:
@@ -129,8 +126,6 @@ class MultiAccountRunner:
                         settings=data.settings,
                         driver=driver,
                         wait=wait,
-                        ocr=ocr,
-                        det=det,
                         temp_dir=temp_dir,
                     )
                 )
@@ -148,15 +143,13 @@ class MultiAccountRunner:
             return None
         if delay:
             self._apply_random_delay(data.settings)
-        base_config, session, driver, wait, temp_dir, ocr, det = self._create_session(data.settings)
+        base_config, session, driver, wait, temp_dir = self._create_session(data.settings)
         try:
             return self._run_single_account(
                 account=account,
                 settings=data.settings,
                 driver=driver,
                 wait=wait,
-                ocr=ocr,
-                det=det,
                 temp_dir=temp_dir,
             )
         finally:
@@ -231,8 +224,6 @@ class MultiAccountRunner:
         settings: Any,
         driver,
         wait,
-        ocr: ddddocr.DdddOcr,
-        det: ddddocr.DdddOcr,
         temp_dir: str,
     ) -> AccountRunResult:
         config = Config.from_account(account, settings)
@@ -245,8 +236,6 @@ class MultiAccountRunner:
         ctx = RuntimeContext(
             driver=driver,
             wait=wait,
-            ocr=ocr,
-            det=det,
             temp_dir=temp_dir,
             api=api_client,
             config=config,
@@ -265,8 +254,8 @@ class MultiAccountRunner:
                 except Exception as exc:
                     logger.warning("用户 %s 获取初始积分失败: %s", user_label, exc)
 
-            login_page = LoginPage(ctx, captcha_handler=process_captcha)
-            reward_page = RewardPage(ctx, captcha_handler=process_captcha)
+            login_page = LoginPage(ctx)
+            reward_page = RewardPage(ctx)
 
             logged_in = False
             if load_cookies(ctx.driver, ctx.config):

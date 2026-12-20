@@ -1,20 +1,25 @@
-"""页面定位符。"""
+"""页面定位符（适配雨云改版后的登录页与赚取积分页）。"""
 
 from selenium.webdriver.common.by import By
 
-# 定位符常量化 (让维护更简单)
-XPATH_CONFIG = {
-    "LOGIN_BTN": "//button[@type='submit' and contains(., '登') and contains(., '录')]",
-    # “每日签到”卡片根节点（便于读取卡片级文案，降低对局部结构的依赖）
-    "SIGN_IN_CARD": "//div[contains(@class, 'card') and .//div[contains(@class, 'card-header') and .//span[contains(normalize-space(.), '每日签到')]]]",
-    # “每日签到”卡片头部（不依赖按钮存在，用于读取当前状态文案）
-    "SIGN_IN_HEADER": "//div[contains(@class, 'card-header') and .//span[contains(normalize-space(.), '每日签到')]]",
-    # “每日签到”按钮：兼容 a/button 标签与常见文案变体
-    "SIGN_IN_BTN": "//div[contains(@class, 'card-header') and .//span[contains(normalize-space(.), '每日签到')]]//*[self::a or self::button][contains(normalize-space(.), '领取奖励') or contains(normalize-space(.), '去完成') or contains(normalize-space(.), '去签到')]",
-    # 验证码相关定位符统一为 (By, selector) 结构，避免 ID/XPath 混用
-    "CAPTCHA_SUBMIT": (By.XPATH, "//div[@id='tcStatus']/div[2]/div[2]/div/div"),
-    "CAPTCHA_RELOAD": (By.ID, "reload"),
-    "CAPTCHA_BG": (By.ID, "slideBg"),
-    "CAPTCHA_OP": (By.ID, "tcOperation"),
-    "CAPTCHA_IMG_INSTRUCTION": (By.XPATH, "//div[@id='instruction']//img"),
-}
+# 登录页（密码登录）
+LOGIN_USER = (By.NAME, "login-field")
+LOGIN_PASSWORD = (By.NAME, "login-password")
+LOGIN_BTN = (
+    By.XPATH,
+    "//button[@type='submit' or (contains(normalize-space(.), '登') and contains(normalize-space(.), '录'))]",
+)
+
+# 人机验证弹窗（cap.rainyun.cn 点击式验证）
+CAP_DIALOG = (By.CSS_SELECTOR, "div.cap-captcha-dialog")
+CAP_WIDGET = (By.CSS_SELECTOR, "div.cap-captcha-dialog cap-widget")
+
+# 每日签到任务入口：赚取积分页任务列表中的整行按钮
+SIGN_IN_ENTRY = (By.XPATH, "//button[contains(@class, 'daily-check-in-task')]")
+# 每日签到弹窗（“选择今日奖励”）
+SIGN_IN_MODAL = (By.CSS_SELECTOR, "div.daily-check-in-modal .daily-check-in")
+SIGN_IN_TITLE = (By.CSS_SELECTOR, "div.daily-check-in-modal .daily-check-in__title")
+SIGN_IN_STATUS = (By.CSS_SELECTOR, "div.daily-check-in-modal .daily-check-in__status")
+SIGN_IN_REWARDS = (By.CSS_SELECTOR, "div.daily-check-in-modal button.daily-check-in__reward")
+# 奖励按钮内的文案节点（相对 CSS，需在奖励按钮元素上查找）
+SIGN_IN_REWARD_AMOUNT = ".daily-check-in__amount"
